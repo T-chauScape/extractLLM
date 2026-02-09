@@ -22,13 +22,13 @@ public class DocumentController {
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<Map<String, Object>> upload(@RequestPart("file") MultipartFile file) throws IOException {
+    public ResponseEntity<Map<String, Object>> uploadDocument(@RequestPart("file") MultipartFile file) throws IOException {
         UUID id = service.uploadPdf(file);
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("id", id));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<FileSystemResource> download(@PathVariable UUID id) {
+    public ResponseEntity<FileSystemResource> downloadDocument(@PathVariable UUID id) {
         var meta = service.meta(id);
         var path = service.resolveFile(meta);
 
@@ -40,5 +40,13 @@ public class DocumentController {
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + meta.getFilename() + "\"")
                 .contentLength(meta.getSizeBytes())
                 .body(resource);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<FileSystemResource> deleteDocument(@PathVariable UUID id) {
+
+        service.deleteFile(id);
+        return ResponseEntity.noContent().build();
+
     }
 }

@@ -61,6 +61,22 @@ public class DocumentService {
         return id;
     }
 
+    public void deleteFile(UUID id){
+
+        DocumentEntity doc = repo.findById(id).orElse(null);
+        if (doc == null) return;
+
+        Path target = resolveFile(doc);
+        try {
+            Files.deleteIfExists(target);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+        repo.delete(doc);
+
+    }
+
     public DocumentEntity meta(UUID id) {
         return repo.findById(id).orElseThrow(() -> new IllegalArgumentException("Documento não encontrado."));
     }
